@@ -2,12 +2,13 @@ const express =require("express");
 const {connectDB}=require("./db/connectDB")
 const authRoutes=require("./routes/auth_route")
 const dotenv =require("dotenv");
-
+const cookieparser=require("cookie-parser")
 
 const app=express();
 const PORT=process.env.PORT||5000
-app.use(express.json()) 
 
+app.use(express.json()) 
+app.use(cookieparser())
 
 dotenv.config();
 connectDB();

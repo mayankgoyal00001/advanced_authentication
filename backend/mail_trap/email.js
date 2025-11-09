@@ -1,5 +1,5 @@
 const { response } = require("express");
-const { VERIFICATION_EMAIL_TEMPLATE, WelcomeEmail } = require("./emailTemplate");
+const { VERIFICATION_EMAIL_TEMPLATE, WelcomeEmail, PASSWORD_RESET_REQUEST_TEMPLATE, PASSWORD_RESET_SUCCESS_TEMPLATE } = require("./emailTemplate");
 const { transporter } = require("./mail_traP.JS");
 
 
@@ -53,4 +53,50 @@ const sendWelcomeEmail=async(email,name)=>{
         console.log("Welcome Email Sent Successfully:- ",response);
 }
 
-module.exports={sendVerificationEmail,sendWelcomeEmail}
+const sendPasswordResetEmail=async(email,resetUrl)=>{
+
+        console.log(email +"    " +resetUrl)
+
+        try {
+            const mailOptions = {
+            from: "mayankgoyal587@gmail.com",
+            to: email,
+            subject: "Reset Your Password",
+            html:PASSWORD_RESET_REQUEST_TEMPLATE.replace("{resetURL}",resetUrl)
+            };
+
+
+            transporter.sendMail(mailOptions, (err, info) => {
+            if (err) console.error("❌ Error:", err);
+            else console.log("✅ Email sent:", info.response);
+            });  
+        } catch (error) {
+            console.log(`Error sending Reset Password Email :- `,error)
+            throw new Error(`Error Sending Reset Password Email: ${error}`)
+        }
+
+
+        console.log("Reset Password Email Sent Successfully:- ",response);
+}
+
+const sendResetSuccessfullEmail=(email)=>{
+    try {
+        const mailOptions = {
+        from: "mayankgoyal587@gmail.com",
+        to: email,
+        subject: "Reset Password SuccessFull",
+        html:PASSWORD_RESET_SUCCESS_TEMPLATE
+        };
+
+
+        transporter.sendMail(mailOptions, (err, info) => {
+        if (err) console.error("❌ Error:", err);
+        else console.log("✅ Email sent:", info.response);
+        });  
+    } catch (error) {
+        console.log(`Error sending Reset Successfull Email :- `,error)
+        throw new Error(`Error Sending Reset Successfull Email  : ${error}`)
+    }
+}
+
+module.exports={sendVerificationEmail,sendWelcomeEmail,sendPasswordResetEmail,sendResetSuccessfullEmail}
